@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Digital Footprint Analyzer</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+   background: #FFE4EC;
+    color: #6B2C4C;
+    margin: 0;
+    padding: 0;
+  }
+  header {
+    background: #FFB6C1;
+    padding: 40px 20px;
+    text-align: center;
+  }
+  header h1 { margin: 0; font-size: 30px; }
+ header p { color: #7A3B54; margin-top: 10px; }
+  .container { max-width: 750px; margin: 30px auto; padding: 0 20px; }
+  .card {
+   background: #FFF0F5;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .card h2 { margin-top: 0; color: #EC4899; font-size: 18px; }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid #FADCE7;
+    font-size: 14px;
+  }
+  .row span:first-child { color: #A8677E; }
+  .tips { color: #A8677E; font-size: 14px; line-height: 1.6; }
+  #loading { text-align: center; color: #A8677E; padding: 20px; }</style>
+</head>
+<body>
+
+<header>
+  <h1>🕵️‍♀️ Digital Footprint Analyzer</h1>
+  <p>See exactly what websites can learn about you. Instantly, using your own browser.</p>
+</header>
+
+<div class="container">
+
+  <div class="card">
+    <h2>🌍 IP & Location</h2>
+    <div id="loading">Looking up your network info...</div>
+    <div id="ipInfo" style="display:none;"></div>
+  </div>
+
+  <div class="card">
+    <h2>🖥️ Browser & Device Fingerprint</h2>
+    <div id="fingerprint"></div>
+  </div>
+
+  <div class="card">
+    <h2>🛡️ Why This Matters</h2>
+    <p class="tips">
+      Every website you visit can silently collect this kind of information without ever asking permission.
+      Combined together, these details form a "fingerprint" that can identify and track you across the internet,
+      even if you clear your cookies. This is why privacy tools like tracker blockers, VPNs, and privacy-focused
+      browsers exist, they limit exactly how much of this data gets exposed.
+    </p>
+  </div>
+
+  <div class="card" style="text-align:center; color:#6B7280; font-size:13px;">
+    Built by Wendy Naa Ayorkor Quaye  </div>
+
+</div>
+
+<script>
+  // Browser fingerprint (instant, no API needed)
+  function loadFingerprint() {
+    const fp = document.getElementById("fingerprint");
+    const data = [
+      ["Operating System", navigator.platform || "Unknown"],
+      ["Browser Language", navigator.language],
+      ["Screen Resolution", screen.width + " x " + screen.height],
+      ["Color Depth", screen.colorDepth + "-bit"],
+      ["Timezone", Intl.DateTimeFormat().resolvedOptions().timeZone],
+      ["CPU Cores (approx)", navigator.hardwareConcurrency || "Unknown"],
+      ["Cookies Enabled", navigator.cookieEnabled ? "Yes" : "No"],
+      ["Do Not Track Enabled", navigator.doNotTrack === "1" ? "Yes" : "No / Not set"]
+    ];
+
+    let html = "";
+    data.forEach(item => {
+      html += `<div class="row"><span>${item[0]}</span><span>${item[1]}</span></div>`;
+    });
+    fp.innerHTML = html;
+  }
+
+  // IP & location lookup (real free API, no key needed)
+  async function loadIPInfo() {
+    try {
+      const res = await fetch("https://ipapi.co/json/");
+      const data = await res.json();
+
+      const rows = [
+        ["IP Address", data.ip],
+        ["City", data.city],
+        ["Region", data.region],
+        ["Country", data.country_name],
+        ["ISP / Network", data.org],
+        ["Timezone", data.timezone]
+      ];
+
+      let html = "";
+      rows.forEach(item => {
+        html += `<div class="row"><span>${item[0]}</span><span>${item[1] || "Unavailable"}</span></div>`;
+      });
+
+      document.getElementById("ipInfo").innerHTML = html;
+      document.getElementById("loading").style.display = "none";
+      document.getElementById("ipInfo").style.display = "block";
+    } catch (err) {
+      document.getElementById("loading").innerText = "Could not load location data (network blocked or offline).";
+    }
+  }
+
+  loadFingerprint();
+  loadIPInfo();
+</script>
+
+</body>
+</html>
